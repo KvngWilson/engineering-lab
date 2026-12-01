@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: lab-api-dashboard
+  namespace: monitoring
+  labels: {grafana_dashboard: "1"}
+data:
+  lab-api.json: |
+    {"title": "Engineering Lab API", "uid": "engineering-lab-api", "schemaVersion": 39, "version": 1, "refresh": "15s", "time": {"from": "now-15m", "to": "now"}, "panels": [{"id": 1, "type": "timeseries", "title": "Requests per second", "gridPos": {"x": 0, "y": 0, "w": 12, "h": 8}, "datasource": {"type": "prometheus", "uid": "prometheus"}, "targets": [{"refId": "A", "expr": "sum by (status) (rate(lab_http_requests_total[2m]))"}]}, {"id": 2, "type": "timeseries", "title": "503 responses per second", "gridPos": {"x": 12, "y": 0, "w": 12, "h": 8}, "datasource": {"type": "prometheus", "uid": "prometheus"}, "targets": [{"refId": "A", "expr": "sum(rate(lab_http_requests_total{status=\"503\"}[2m]))"}]}, {"id": 3, "type": "timeseries", "title": "Healthy scrape targets", "gridPos": {"x": 0, "y": 8, "w": 12, "h": 8}, "datasource": {"type": "prometheus", "uid": "prometheus"}, "targets": [{"refId": "A", "expr": "sum(up{namespace=\"lab-app\",service=\"lab-api\"})"}]}, {"id": 4, "type": "timeseries", "title": "Uptime seconds", "gridPos": {"x": 12, "y": 8, "w": 12, "h": 8}, "datasource": {"type": "prometheus", "uid": "prometheus"}, "targets": [{"refId": "A", "expr": "lab_uptime_seconds"}]}]}

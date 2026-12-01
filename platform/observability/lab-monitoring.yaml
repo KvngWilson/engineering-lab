@@ -1,0 +1,38 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: lab-api
+  namespace: monitoring
+  labels: {release: monitoring}
+spec:
+  namespaceSelector:
+    matchNames: [lab-app]
+  selector:
+    matchLabels: {app: lab-api}
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 15s
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: lab-api-alerts
+  namespace: monitoring
+  labels: {release: monitoring}
+spec:
+  groups:
+    - name: lab-api
+      rules:
+        - alert: LabApiErrors
+          expr: sum(rate(lab_http_requests_total{status="503"}[2m])) > 0.1
+          for: 1m
+          labels: {severity: warning}
+          annotations:
+            summary: Simulated API error rate exceeds 0.1 requests per second
+        - alert: LabApiTargetDown
+          expr: absent(up{namespace="lab-app",service="lab-api"} == 1)
+          for: 1m
+          labels: {severity: critical}
+          annotations:
+            summary: No healthy lab API scrape target
