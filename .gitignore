@@ -1,0 +1,10 @@
+**/.terraform/
+*.tfstate*
+*.tfplan
+*.tfvars
+!*.example.tfvars
+**/kubeconfig
+__pycache__/
+*.pyc
+artifacts/
+.env
