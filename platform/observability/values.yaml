@@ -1,0 +1,21 @@
+grafana:
+  admin:
+    existingSecret: grafana-admin
+    userKey: admin-user
+    passwordKey: admin-password
+  sidecar:
+    dashboards:
+      enabled: true
+      searchNamespace: monitoring
+prometheus:
+  prometheusSpec:
+    retention: 24h
+    resources:
+      requests: {cpu: 100m, memory: 256Mi}
+alertmanager:
+  enabled: true
+# kind does not expose these endpoints in the default configuration.
+kubeControllerManager: {enabled: false}
+kubeScheduler: {enabled: false}
+kubeEtcd: {enabled: false}
+kubeProxy: {enabled: false}
