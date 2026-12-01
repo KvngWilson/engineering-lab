@@ -1,0 +1,10 @@
+[Unit]
+Description=Engineering lab host health report
+[Service]
+Type=oneshot
+ExecStart=/usr/local/lib/engineering-lab/health-report.sh
+DynamicUser=yes
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes

@@ -1,0 +1,39 @@
+---
+- name: Install read-only host reporting tools on Debian or Ubuntu
+  hosts: lab
+  become: true
+  tasks:
+    - name: Install reporting dependencies
+      ansible.builtin.apt:
+        name: [procps, iproute2, coreutils]
+        state: present
+        update_cache: true
+    - name: Create toolkit directory
+      ansible.builtin.file:
+        path: /usr/local/lib/engineering-lab
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+    - name: Install reporting scripts
+      ansible.builtin.copy:
+        src: "../bin/{{ item }}"
+        dest: "/usr/local/lib/engineering-lab/{{ item }}"
+        owner: root
+        group: root
+        mode: "0755"
+      loop: [health-report.sh, check-disk.sh, backup.sh, restore-check.sh]
+    - name: Install systemd units
+      ansible.builtin.copy:
+        src: "../systemd/{{ item }}"
+        dest: "/etc/systemd/system/{{ item }}"
+        owner: root
+        group: root
+        mode: "0644"
+      loop: [lab-health.service, lab-health.timer]
+    - name: Enable daily report
+      ansible.builtin.systemd_service:
+        name: lab-health.timer
+        daemon_reload: true
+        enabled: true
+        state: started
