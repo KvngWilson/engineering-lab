@@ -60,7 +60,7 @@ jobs:
         env:
           DIGEST: '${{ steps.publish.outputs.digest }}'
         run: cosign sign --yes "$IMAGE@$DIGEST"
-      - uses: actions/attest-build-provenance@v2
+      - uses: actions/attest-build-provenance@v4
         with:
           subject-name: '${{ env.IMAGE }}'
           subject-digest: '${{ steps.publish.outputs.digest }}'
