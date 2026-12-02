@@ -55,7 +55,7 @@ jobs:
           digest=$(docker inspect --format='{{index .RepoDigests 0}}' "$IMAGE:$GITHUB_SHA" | cut -d@ -f2)
           [[ "$digest" =~ ^sha256:[a-f0-9]{64}$ ]]
           echo "digest=$digest" >> "$GITHUB_OUTPUT"
-      - uses: sigstore/cosign-installer@v3.10.1
+      - uses: sigstore/cosign-installer@v4.1.4
       - name: Keyless signature
         env:
           DIGEST: '${{ steps.publish.outputs.digest }}'
