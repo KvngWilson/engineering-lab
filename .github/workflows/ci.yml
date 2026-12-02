@@ -1,0 +1,61 @@
+name: Engineering lab CI
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.10.5"
+      - run: python -m unittest discover -s app -v
+      - run: bash scripts/test-linux.sh
+      - run: find scripts linux-toolkit/bin devsecops -name '*.sh' -exec bash -n {} \;
+      - run: sudo apt-get update && sudo apt-get install -y shellcheck
+      - run: find scripts linux-toolkit/bin devsecops -name '*.sh' -exec shellcheck -x -e SC1091 {} +
+      - run: terraform -chdir=cloud-infrastructure fmt -check
+      - run: terraform -chdir=cloud-infrastructure init -backend=false
+      - run: terraform -chdir=cloud-infrastructure validate
+      - run: kubectl kustomize platform/gitops/base > /tmp/rendered.yaml
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: docker build --pull -t lab-api:ci app
+      - uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          scanners: vuln,secret,misconfig
+          severity: HIGH,CRITICAL
+          exit-code: "1"
+      - uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: image
+          image-ref: lab-api:ci
+          format: cyclonedx
+          output: sbom.cdx.json
+          exit-code: "0"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: container-sbom
+          path: sbom.cdx.json
+      - uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: image
+          image-ref: lab-api:ci
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          exit-code: "1"
